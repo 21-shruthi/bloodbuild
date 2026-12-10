@@ -1,0 +1,760 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BloodBridge 2.0</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f5f9;
+    color: #202b3c;
+}
+
+header {
+    background: #101d35;
+    color: white;
+    padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h1 span {
+    color: #ff5364;
+}
+
+header p {
+    color: #cbd3e1;
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+nav {
+    background: white;
+    padding: 15px 6%;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 8px #0000000c;
+}
+
+nav button {
+    border: none;
+    background: #edf0f5;
+    padding: 11px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #26354d;
+}
+
+nav button:hover,
+nav button.active {
+    background: #c9253b;
+    color: white;
+}
+
+.container {
+    padding: 30px 6%;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #14233e;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: white;
+    padding: 23px;
+    border-radius: 12px;
+    border-left: 5px solid #c9253b;
+    box-shadow: 0 3px 12px #0000000b;
+}
+
+.stat-card p {
+    color: #758096;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    margin: 0;
+    font-size: 30px;
+}
+
+.panel {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px #0000000b;
+}
+
+form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    border: 1px solid #d8deea;
+    border-radius: 7px;
+    outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #c9253b;
+}
+
+label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.primary-btn {
+    background: #c9253b;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.primary-btn:hover {
+    background: #a91d30;
+}
+
+.secondary-btn {
+    background: #e9edf4;
+    color: #26354d;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 3px;
+}
+
+.delete-btn {
+    background: #ffe6e9;
+    color: #b51e32;
+}
+
+.search {
+    max-width: 400px;
+    margin-bottom: 18px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #e8ebf1;
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    background: #f4f6fa;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #fff0d6;
+    color: #946000;
+    font-size: 12px;
+}
+
+.camp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.camp {
+    padding: 18px;
+    background: #f6f7fb;
+    border-radius: 9px;
+    border-top: 4px solid #c9253b;
+}
+
+.notice {
+    background: #fff3f3;
+    border-left: 4px solid #c9253b;
+    padding: 15px;
+    line-height: 1.6;
+    color: #70303a;
+    margin-top: 20px;
+    border-radius: 6px;
+}
+
+footer {
+    text-align: center;
+    padding: 22px;
+    color: #7c8493;
+    font-size: 13px;
+}
+
+@media(max-width: 600px) {
+    header {
+        padding: 20px;
+    }
+    .container {
+        padding: 22px 15px;
+    }
+    nav {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>🩸 Blood<span>Bridge</span> 2.0</h1>
+        <p>Smart Blood Request Coordination System</p>
+    </div>
+    <div>Healthcare Management Dashboard</div>
+</header>
+
+<nav>
+    <button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button onclick="showPage('donors',this)">Donor Directory</button>
+    <button onclick="showPage('requests',this)">Blood Requests</button>
+    <button onclick="showPage('camps',this)">Donation Camps</button>
+</nav>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+    <h2>Dashboard Overview</h2>
+
+    <div class="stats">
+        <div class="stat-card">
+            <p>Registered Donors</p>
+            <h2 id="donorCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Requests</p>
+            <h2 id="requestCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pending Requests</p>
+            <h2 id="pendingCount">0</h2>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Welcome to BloodBridge</h2>
+        <p>
+            This application is a student project prototype for organizing
+            fictional donor records and blood request information.
+        </p>
+        <br>
+        <p>Use the navigation menu to register donors, manage requests,
+        and view donation camp information.</p>
+    </div>
+
+    <div class="panel">
+        <h2>Recent Blood Requests</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Reference ID</th>
+                        <th>Blood Group</th>
+                        <th>Hospital / Location</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="recentRequests"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="notice">
+        <b>Important:</b> This is an educational demo only.
+        It does not verify donors, blood availability, compatibility,
+        or emergency medical needs. Contact an authorized hospital
+        or blood bank for real blood-related assistance.
+    </div>
+</section>
+
+<!-- DONORS -->
+<section id="donors" class="page">
+    <h2>Donor Management</h2>
+
+    <div class="panel">
+        <h2 id="donorFormTitle">Register a Donor (Demo Data)</h2>
+
+        <form id="donorForm">
+            <input type="hidden" id="donorEditId">
+
+            <div>
+                <label>Donor Name</label>
+                <input type="text" id="donorName" required placeholder="Demo name">
+            </div>
+
+            <div>
+                <label>Blood Group</label>
+                <select id="donorBlood" required>
+                    <option value="">Select Blood Group</option>
+                    <option>A+</option><option>A-</option>
+                    <option>B+</option><option>B-</option>
+                    <option>O+</option><option>O-</option>
+                    <option>AB+</option><option>AB-</option>
+                </select>
+            </div>
+
+            <div>
+                <label>City</label>
+                <input type="text" id="donorCity" required placeholder="Enter city">
+            </div>
+
+            <div>
+                <label>Availability Preference</label>
+                <select id="donorAvailability">
+                    <option>Available for contact</option>
+                    <option>Not available</option>
+                </select>
+            </div>
+
+            <div class="full">
+                <button class="primary-btn" type="submit" id="donorSubmit">
+                    Add Donor
+                </button>
+                <button class="secondary-btn" type="reset" onclick="resetDonorForm()">
+                    Clear
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Donor Directory</h2>
+        <input class="search" id="donorSearch"
+            placeholder="Search by name, city or blood group..."
+            oninput="displayDonors()">
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Blood Group</th>
+                        <th>City</th>
+                        <th>Preference</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="donorTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- REQUESTS -->
+<section id="requests" class="page">
+    <h2>Blood Request Management</h2>
+
+    <div class="panel">
+        <h2 id="requestFormTitle">Create a Blood Request (Demo Data)</h2>
+
+        <form id="requestForm">
+            <input type="hidden" id="requestEditId">
+
+            <div>
+                <label>Reference ID</label>
+                <input type="text" id="requestRef" required placeholder="Example: BB1001">
+            </div>
+
+            <div>
+                <label>Blood Group</label>
+                <select id="requestBlood" required>
+                    <option value="">Select Blood Group</option>
+                    <option>A+</option><option>A-</option>
+                    <option>B+</option><option>B-</option>
+                    <option>O+</option><option>O-</option>
+                    <option>AB+</option><option>AB-</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Hospital / Location (Demo)</label>
+                <input type="text" id="requestLocation" required placeholder="Demo location">
+            </div>
+
+            <div>
+                <label>Request Status</label>
+                <select id="requestStatus">
+                    <option>Submitted</option>
+                    <option>Donor contacted</option>
+                    <option>Donor confirmed</option>
+                    <option>Completed</option>
+                </select>
+            </div>
+
+            <div class="full">
+                <button type="submit" class="primary-btn" id="requestSubmit">
+                    Submit Request
+                </button>
+                <button type="reset" class="secondary-btn" onclick="resetRequestForm()">
+                    Clear
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Request Records</h2>
+
+        <input class="search" id="requestSearch"
+            placeholder="Search reference, blood group or location..."
+            oninput="displayRequests()">
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Reference ID</th>
+                        <th>Blood Group</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="requestTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- CAMPS -->
+<section id="camps" class="page">
+    <h2>Donation Camp Information</h2>
+
+    <div class="camp-grid">
+        <div class="camp">
+            <h3>Community Awareness Camp</h3>
+            <br>
+            <p>Location: City Community Hall</p>
+            <p>Date: Demo Event</p>
+            <p>Status: Sample Information</p>
+        </div>
+
+        <div class="camp">
+            <h3>College Awareness Program</h3>
+            <br>
+            <p>Location: College Auditorium</p>
+            <p>Date: Demo Event</p>
+            <p>Status: Sample Information</p>
+        </div>
+
+        <div class="camp">
+            <h3>Healthcare Awareness Day</h3>
+            <br>
+            <p>Location: Public Meeting Hall</p>
+            <p>Date: Demo Event</p>
+            <p>Status: Sample Information</p>
+        </div>
+    </div>
+</section>
+
+</div>
+
+<footer>
+    BloodBridge 2.0 | College Mini Project | Educational Prototype
+</footer>
+
+<script>
+// Load saved data from Local Storage
+let donors = JSON.parse(localStorage.getItem("bb_donors")) || [];
+let requests = JSON.parse(localStorage.getItem("bb_requests")) || [];
+
+// Save data
+function saveData() {
+    localStorage.setItem("bb_donors", JSON.stringify(donors));
+    localStorage.setItem("bb_requests", JSON.stringify(requests));
+    updateDashboard();
+}
+
+// Navigation
+function showPage(pageId, button) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById(pageId).classList.add("active");
+
+    document.querySelectorAll("nav button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+}
+
+// Donor form
+document.getElementById("donorForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const editId = document.getElementById("donorEditId").value;
+
+    const donor = {
+        id: editId || Date.now().toString(),
+        name: document.getElementById("donorName").value.trim(),
+        blood: document.getElementById("donorBlood").value,
+        city: document.getElementById("donorCity").value.trim(),
+        availability: document.getElementById("donorAvailability").value
+    };
+
+    if (editId) {
+        const index = donors.findIndex(d => d.id === editId);
+        if (index !== -1) donors[index] = donor;
+    } else {
+        donors.push(donor);
+    }
+
+    saveData();
+    displayDonors();
+    resetDonorForm();
+
+    alert(editId ? "Donor updated!" : "Donor added!");
+});
+
+function displayDonors() {
+    const search = document.getElementById("donorSearch").value.toLowerCase();
+
+    const filtered = donors.filter(d =>
+        d.name.toLowerCase().includes(search) ||
+        d.blood.toLowerCase().includes(search) ||
+        d.city.toLowerCase().includes(search)
+    );
+
+    document.getElementById("donorTable").innerHTML =
+        filtered.map(d => `
+        <tr>
+            <td>${escapeHTML(d.name)}</td>
+            <td>${escapeHTML(d.blood)}</td>
+            <td>${escapeHTML(d.city)}</td>
+            <td>${escapeHTML(d.availability)}</td>
+            <td>
+                <button class="secondary-btn" onclick="editDonor('${d.id}')">Edit</button>
+                <button class="secondary-btn delete-btn" onclick="deleteDonor('${d.id}')">Delete</button>
+            </td>
+        </tr>
+    `).join("") || `<tr><td colspan="5">No donor records found.</td></tr>`;
+}
+
+function editDonor(id) {
+    const d = donors.find(item => item.id === id);
+    if (!d) return;
+
+    document.getElementById("donorEditId").value = d.id;
+    document.getElementById("donorName").value = d.name;
+    document.getElementById("donorBlood").value = d.blood;
+    document.getElementById("donorCity").value = d.city;
+    document.getElementById("donorAvailability").value = d.availability;
+
+    document.getElementById("donorFormTitle").textContent = "Update Donor";
+    document.getElementById("donorSubmit").textContent = "Update Donor";
+    window.scrollTo(0, 0);
+}
+
+function deleteDonor(id) {
+    if (!confirm("Delete this demo donor record?")) return;
+
+    donors = donors.filter(d => d.id !== id);
+    saveData();
+    displayDonors();
+}
+
+function resetDonorForm() {
+    document.getElementById("donorEditId").value = "";
+    document.getElementById("donorFormTitle").textContent = "Register a Donor (Demo Data)";
+    document.getElementById("donorSubmit").textContent = "Add Donor";
+}
+
+// Request form
+document.getElementById("requestForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const editId = document.getElementById("requestEditId").value;
+    const ref = document.getElementById("requestRef").value.trim();
+    const blood = document.getElementById("requestBlood").value;
+
+    const duplicate = requests.some(r =>
+        r.ref.toLowerCase() === ref.toLowerCase() &&
+        r.blood === blood &&
+        r.id !== editId
+    );
+
+    if (duplicate) {
+        alert("A request with this reference ID and blood group already exists.");
+        return;
+    }
+
+    const request = {
+        id: editId || Date.now().toString(),
+        ref: ref,
+        blood: blood,
+        location: document.getElementById("requestLocation").value.trim(),
+        status: document.getElementById("requestStatus").value
+    };
+
+    if (editId) {
+        const index = requests.findIndex(r => r.id === editId);
+        if (index !== -1) requests[index] = request;
+    } else {
+        requests.push(request);
+    }
+
+    saveData();
+    displayRequests();
+    resetRequestForm();
+
+    alert(editId ? "Request updated!" : "Request submitted!");
+});
+
+function displayRequests() {
+    const search = document.getElementById("requestSearch").value.toLowerCase();
+
+    const filtered = requests.filter(r =>
+        r.ref.toLowerCase().includes(search) ||
+        r.blood.toLowerCase().includes(search) ||
+        r.location.toLowerCase().includes(search)
+    );
+
+    document.getElementById("requestTable").innerHTML =
+        filtered.map(r => `
+        <tr>
+            <td>${escapeHTML(r.ref)}</td>
+            <td>${escapeHTML(r.blood)}</td>
+            <td>${escapeHTML(r.location)}</td>
+            <td><span class="status">${escapeHTML(r.status)}</span></td>
+            <td>
+                <button class="secondary-btn" onclick="editRequest('${r.id}')">Edit</button>
+                <button class="secondary-btn delete-btn" onclick="deleteRequest('${r.id}')">Delete</button>
+            </td>
+        </tr>
+    `).join("") || `<tr><td colspan="5">No request records found.</td></tr>`;
+}
+
+function editRequest(id) {
+    const r = requests.find(item => item.id === id);
+    if (!r) return;
+
+    document.getElementById("requestEditId").value = r.id;
+    document.getElementById("requestRef").value = r.ref;
+    document.getElementById("requestBlood").value = r.blood;
+    document.getElementById("requestLocation").value = r.location;
+    document.getElementById("requestStatus").value = r.status;
+
+    document.getElementById("requestFormTitle").textContent = "Update Blood Request";
+    document.getElementById("requestSubmit").textContent = "Update Request";
+    window.scrollTo(0, 0);
+}
+
+function deleteRequest(id) {
+    if (!confirm("Delete this demo request?")) return;
+
+    requests = requests.filter(r => r.id !== id);
+    saveData();
+    displayRequests();
+}
+
+function resetRequestForm() {
+    document.getElementById("requestEditId").value = "";
+    document.getElementById("requestFormTitle").textContent = "Create a Blood Request (Demo Data)";
+    document.getElementById("requestSubmit").textContent = "Submit Request";
+}
+
+// Safe display of user-entered text
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// Dashboard
+function updateDashboard() {
+    document.getElementById("donorCount").textContent = donors.length;
+    document.getElementById("requestCount").textContent = requests.length;
+
+    const pending = requests.filter(r =>
+        r.status !== "Completed"
+    ).length;
+
+    document.getElementById("pendingCount").textContent = pending;
+
+    const recent = requests.slice(-5).reverse();
+
+    document.getElementById("recentRequests").innerHTML =
+        recent.map(r => `
+        <tr>
+            <td>${escapeHTML(r.ref)}</td>
+            <td>${escapeHTML(r.blood)}</td>
+            <td>${escapeHTML(r.location)}</td>
+            <td><span class="status">${escapeHTML(r.status)}</span></td>
+        </tr>
+    `).join("") || `<tr><td colspan="4">No requests available.</td></tr>`;
+}
+
+// Initial display
+displayDonors();
+displayRequests();
+updateDashboard();
+</script>
+
+</body>
+</html>
